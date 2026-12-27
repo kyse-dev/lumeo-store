@@ -1,14 +1,9 @@
 const SUPABASE_URL = "https://tmvrhpihduottvhmrlfd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vzFCFJwtwyfwhR_SZ7hg-Q_rLnLPYbn";
 const CART_KEY = "lumeo_quote_v1";
-const starterProducts = [
- {id:"s1",name:"Site vitrine essentiel",price:490,category:"Sites web",description:"Un site responsive de 1 à 3 pages pour présenter votre activité et faciliter la prise de contact.",image:""},
- {id:"s2",name:"Site vitrine sur mesure",price:890,category:"Sites web",description:"Un site personnalisé jusqu'à 6 pages, conçu autour de votre identité et de vos objectifs.",image:""},
- {id:"s3",name:"Boutique en ligne",price:1290,category:"Sites web",description:"Une boutique en ligne pensée pour présenter vos produits et démarrer votre activité e-commerce.",image:""},
- {id:"s4",name:"Identité visuelle",price:190,category:"Identité visuelle",description:"Une base visuelle cohérente pour donner un style reconnaissable à votre marque.",image:""},
- {id:"s5",name:"Accompagnement web",price:120,category:"Accompagnement",description:"Une session de conseil pour clarifier vos besoins et définir les prochaines étapes de votre présence en ligne.",image:""}
-];
-let products = starterProducts;
+let products = [];
+let productsLoading = true;
+let productsLoadError = false;
 let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
 let activeFilter = "Tous";
 let searchQuery = "";
@@ -16,13 +11,23 @@ const supabaseClient = window.supabase && window.supabase.createClient(SUPABASE_
 const euro = n => new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 
 async function loadProducts(){
- if(!supabaseClient) return;
- const {data,error}=await supabaseClient.from("services").select("*").order("name",{ascending:true});
- if(error){
-  console.error("Impossible de charger les services Supabase :", error);
+ if(!supabaseClient){
+  productsLoading=false;
+  productsLoadError=true;
+  console.error("Le client Supabase n'est pas chargé.");
+  renderProducts();
   return;
  }
- if(data) products=data;
+ const {data,error}=await supabaseClient.from("services").select("*").order("name",{ascending:true});
+ productsLoading=false;
+ if(error){
+  productsLoadError=true;
+  console.error("Impossible de charger les services Supabase :", error);
+  renderProducts();
+  return;
+ }
+ productsLoadError=false;
+ products=data||[];
  renderProducts();
  renderAdmin();
 }
@@ -40,8 +45,8 @@ function renderProducts(){
  });
  grid.innerHTML=shown.map(p=>`<article class="product-card"><button class="product-image product-image-button" type="button" data-view="${escapeAttr(p.id)}" aria-label="Voir ${escapeAttr(p.name)} en détail">${p.image?`<img src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name)}" onerror="this.remove()">`:`<div class="image-placeholder">LUMÉO</div>`}<span class="zoom-hint">Voir le service ↗</span></button><div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||"Service LUMÉO")}</p><span class="product-price">À partir de ${euro(p.price)}</span><button class="add-button" data-add="${escapeAttr(p.id)}" aria-label="Sélectionner ${escapeAttr(p.name)}">Choisir +</button></div></article>`).join("");
  const emptyNote=document.getElementById("emptyNote");
- emptyNote.hidden=shown.length>0;
- emptyNote.textContent=query?`Aucun service ne correspond à « ${searchQuery.trim()} ».`:"Aucun service dans cette catégorie pour le moment.";
+ emptyNote.hidden=!productsLoading&&shown.length>0;
+ emptyNote.textContent=productsLoading?"Chargement des services…":productsLoadError?"Impossible de charger les services. Réessaie plus tard.":query?`Aucun service ne correspond à « ${searchQuery.trim()} ».`:"Aucun service dans cette catégorie pour le moment.";
  document.getElementById("searchStatus").textContent=query?`${shown.length} service${shown.length>1?"s":""} trouvé${shown.length>1?"s":""}`:"";
  grid.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
  grid.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openProductDetails(b.dataset.view)));
