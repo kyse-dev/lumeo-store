@@ -10,7 +10,7 @@ Fichiers à publier à la racine de GitHub Pages :
 Le site présente des prestations de création de sites web, de boutiques en ligne,
 d'identité visuelle et d'accompagnement. Les visiteurs peuvent composer une
 sélection de services et préparer une demande de devis par e-mail à
-noxx_officiel@tutamail.com. Aucun paiement n'est activé ; les tarifs affichés
+lumeo.contacts.fr@gmail.com. Aucun paiement n'est activé ; les tarifs affichés
 sont des prix de départ indicatifs à confirmer selon le projet.
 
 Le logo LUMÉO et l'identité visuelle existante sont conservés. Pour remplacer
