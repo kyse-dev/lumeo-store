@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LUMÉO — création de sites web, boutiques en ligne et identité visuelle sur mesure.">
+  <title>LUMÉO — Création web & identité visuelle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="announcement">VOTRE PROJET WEB, IMAGINÉ AVEC SOIN PAR LUMÉO</div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="LUMÉO, accueil"><img src="assets/lumeo-logo.png" alt="LUMÉO" class="brand-logo"></a>
+    <nav><a href="#collection">Nos services</a><a href="#about">Notre approche</a><a href="#contact">Contact</a></nav>
+    <div class="header-actions">
+      <button class="cart-button" id="cartOpen" aria-label="Voir ma sélection de services">Mon devis <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">VOTRE PROJET, NOTRE SAVOIR-FAIRE</p>
+        <h1>Le web à votre image,<br><em>tout simplement.</em></h1>
+        <p class="hero-text">Sites web, boutiques en ligne et identités visuelles : LUMÉO donne vie à vos idées avec une présence digitale claire et soignée.</p>
+        <a class="dark-button" href="#collection">Découvrir nos services <span>↗</span></a>
+      </div>
+      <div class="hero-art" role="img" aria-label="Présentation des services de création web LUMÉO">
+        <div class="sun"></div><div class="arch arch-one"></div><div class="arch arch-two"></div>
+        <img class="hero-photo" src="assets/hero-photo.jpg" alt="Univers visuel de LUMÉO" onerror="this.hidden=true">
+        <div class="hero-caption">LUMÉO — CRÉATION DIGITALE</div>
+      </div>
+    </section>
+
+    <section class="collection section" id="collection">
+      <div class="section-heading">
+        <div><p class="eyebrow">DES SOLUTIONS POUR VOS IDÉES</p><h2>Nos services</h2></div>
+        <p class="muted">Des offres claires, adaptées à votre projet.</p>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="Tous">Tout voir</button>
+        <button class="filter" data-filter="Sites web">Sites web</button>
+        <button class="filter" data-filter="Identité visuelle">Identité visuelle</button>
+        <button class="filter" data-filter="Accompagnement">Accompagnement</button>
+      </div>
+      <form class="search-bar" id="productSearchForm" role="search" onsubmit="return false">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="productSearch" type="search" placeholder="Rechercher un service, un site, une identité visuelle…" aria-label="Rechercher un service" autocomplete="off">
+        <button id="clearSearch" class="search-clear" type="button" aria-label="Effacer la recherche" hidden>×</button>
+      </form>
+      <p class="search-status" id="searchStatus" aria-live="polite"></p>
+      <div class="product-grid" id="productGrid"></div>
+      <p class="empty-note" id="emptyNote" hidden>Aucun service dans cette catégorie pour le moment.</p>
+      <p class="pricing-note">Les tarifs affichés sont des prix de départ indicatifs. Le périmètre et le tarif définitifs sont confirmés après échange sur votre projet.</p>
+    </section>
+
+    <section class="brand-note" id="about">
+      <p class="eyebrow">L'APPROCHE LUMÉO</p>
+      <h2>Du sur-mesure, sans complication.</h2>
+      <p>Un interlocuteur à l'écoute, un design soigné et un accompagnement adapté à vos besoins, du premier échange à la mise en ligne.</p>
+    </section>
+    <section class="contact-section section" id="contact">
+      <p class="eyebrow">PARLONS DE VOTRE PROJET</p>
+      <h2>Prêt à vous lancer ?</h2>
+      <p class="muted">Décrivez-nous votre idée : nous échangerons sur vos besoins et préparerons une proposition adaptée.</p>
+      <a class="dark-button" href="mailto:noxx_officiel@tutamail.com?subject=Mon%20projet%20avec%20LUM%C3%89O">Écrire à LUMÉO <span>↗</span></a>
+      <a class="contact-email" href="mailto:noxx_officiel@tutamail.com">noxx_officiel@tutamail.com</a>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><img src="assets/lumeo-logo.png" alt="LUMÉO" class="brand-logo"></a><p>© <span id="year"></span> LUMÉO · Tous droits réservés</p><a class="admin-secret-link" id="adminOpen" href="#admin">Espace privé</a><small>Tarifs de départ indicatifs. Chaque prestation fait l'objet d'un devis précisant son périmètre et ses conditions.</small></footer>
+
+  <div class="overlay" id="cartOverlay" hidden>
+    <aside class="drawer">
+      <div class="drawer-head"><h2>Votre sélection</h2><button class="icon-button" id="cartClose" aria-label="Fermer">×</button></div>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="cart-bottom"><div class="total-line"><span>Estimation de départ</span><strong id="cartTotal">0,00 €</strong></div><p class="tiny">Cette estimation sera précisée selon vos besoins. Aucun paiement n'est effectué ici.</p><button class="dark-button full" id="checkoutBtn">Demander ce devis</button><p class="tiny" id="checkoutMessage" aria-live="polite"></p></div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal" hidden>
+    <section class="admin-modal">
+      <button class="icon-button modal-x" id="adminClose" aria-label="Fermer">×</button>
+      <p class="eyebrow">ESPACE PRIVÉ — DÉMONSTRATION</p><h2>Administration</h2>
+      <p class="muted">Ajoutez et gérez les services affichés sur le site depuis cet appareil.</p>
+      <div id="adminLogin">
+        <label>Code administrateur (démo)<input id="adminPassword" type="password" placeholder="Code de démonstration"></label>
+        <button class="dark-button full" id="loginBtn">Accéder</button><p class="tiny">Code de démonstration : <strong>Hekiji_4</strong>. À remplacer par une authentification sécurisée côté serveur avant publication.</p>
+      </div>
+      <div id="adminPanel" hidden>
+        <form id="productForm" class="admin-form">
+          <label>Nom du service<input name="name" required maxlength="70" placeholder="Ex. Site vitrine sur mesure"></label>
+          <div class="two-fields"><label>Prix de départ (€)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Catégorie<select name="category"><option>Sites web</option><option>Identité visuelle</option><option>Accompagnement</option></select></label></div>
+          <label>URL de l'illustration<input name="image" type="url" placeholder="https://…"></label>
+          <label>Description<textarea name="description" rows="2" maxlength="180" placeholder="Décrivez cette prestation"></textarea></label>
+          <button class="dark-button full" type="submit">Ajouter le service</button>
+        </form>
+        <h3>Services en ligne</h3><div id="adminProducts" class="admin-products"></div>
+        <button class="text-button logout" id="logoutBtn">Se déconnecter</button>
+      </div>
+    </section>
+  </div>
+
+
+  <div class="product-modal-backdrop" id="productModal" hidden role="dialog" aria-modal="true" aria-labelledby="productModalName">
+    <section class="product-modal">
+      <button class="icon-button product-modal-close" id="productModalClose" aria-label="Fermer">×</button>
+      <div class="product-modal-media" id="productModalMedia"></div>
+      <div class="product-modal-info"><p class="eyebrow">DÉTAIL DE LA PRESTATION</p><h2 id="productModalName"></h2><p id="productModalDescription" class="muted"></p><strong id="productModalPrice" class="product-modal-price"></strong><button class="dark-button full" id="productModalAdd">Ajouter à ma sélection</button></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
