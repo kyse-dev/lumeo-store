@@ -11,23 +11,27 @@ const supabaseClient = window.supabase && window.supabase.createClient(SUPABASE_
 const euro = n => new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 
 async function loadProducts(){
- if(!supabaseClient){
+ let data;
+ try{
+  const response=await fetch(`${SUPABASE_URL}/rest/v1/services?select=*&order=name.asc`,{
+   headers:{
+    apikey:SUPABASE_PUBLISHABLE_KEY,
+    Authorization:`Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+   }
+  });
+  if(!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+  data=await response.json();
+  if(!Array.isArray(data)) throw new Error("Réponse Supabase invalide.");
+ }catch(error){
   productsLoading=false;
-  productsLoadError=true;
-  console.error("Le client Supabase n'est pas chargé.");
-  renderProducts();
-  return;
- }
- const {data,error}=await supabaseClient.from("services").select("*").order("name",{ascending:true});
- productsLoading=false;
- if(error){
   productsLoadError=true;
   console.error("Impossible de charger les services Supabase :", error);
   renderProducts();
   return;
  }
+ productsLoading=false;
  productsLoadError=false;
- products=data||[];
+ products=data;
  renderProducts();
  renderAdmin();
 }
