@@ -7,6 +7,10 @@ create table if not exists public.services (
   description text not null default ''
 );
 
+grant usage on schema public to anon, authenticated;
+grant select on public.services to anon, authenticated;
+grant insert, update, delete on public.services to authenticated;
+
 alter table public.services enable row level security;
 
 drop policy if exists "Lecture publique des services" on public.services;

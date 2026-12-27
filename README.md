@@ -16,5 +16,6 @@ lumeo.contacts.fr@gmail.com.
 Les offres sont chargées depuis Supabase et sont donc visibles par tous les
 visiteurs. Les ajouts et suppressions nécessitent une connexion administrateur.
 Exécutez `supabase.sql` dans l'éditeur SQL Supabase, puis créez le compte
-administrateur dans Authentication. Désactivez les inscriptions publiques avant
-la mise en ligne.
+administrateur dans Authentication. Si la table existe déjà, vous pouvez
+réexécuter le script pour appliquer les permissions manquantes. Désactivez les
+inscriptions publiques avant la mise en ligne.
