@@ -12,12 +12,12 @@ let products = starterProducts;
 let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
 let activeFilter = "Tous";
 let searchQuery = "";
-const supabase = window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient = window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const euro = n => new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
 
 async function loadProducts(){
- if(!supabase) return;
- const {data,error}=await supabase.from("services").select("*").order("name",{ascending:true});
+ if(!supabaseClient) return;
+ const {data,error}=await supabaseClient.from("services").select("*").order("name",{ascending:true});
  if(error){
   console.error("Impossible de charger les services Supabase :", error);
   return;
@@ -93,8 +93,8 @@ document.getElementById("adminClose").onclick=()=>adminModal.hidden=true;
 adminModal.addEventListener("click",e=>{if(e.target===adminModal)adminModal.hidden=true;});
 
 async function showAdminSession(){
- if(!supabase)return;
- const {data:{session}}=await supabase.auth.getSession();
+ if(!supabaseClient)return;
+ const {data:{session}}=await supabaseClient.auth.getSession();
  if(session){
   document.getElementById("adminLogin").hidden=true;
   document.getElementById("adminPanel").hidden=false;
@@ -102,10 +102,10 @@ async function showAdminSession(){
  }
 }
 document.getElementById("loginBtn").onclick=async()=>{
- if(!supabase){alert("Supabase n'est pas chargé.");return;}
+ if(!supabaseClient){alert("Supabase n'est pas chargé.");return;}
  const email=document.getElementById("adminEmail").value.trim();
  const password=document.getElementById("adminPassword").value;
- const {error}=await supabase.auth.signInWithPassword({email,password});
+ const {error}=await supabaseClient.auth.signInWithPassword({email,password});
  if(error){alert("Connexion refusée : "+error.message);return;}
  document.getElementById("adminLogin").hidden=true;
  document.getElementById("adminPanel").hidden=false;
@@ -113,22 +113,22 @@ document.getElementById("loginBtn").onclick=async()=>{
  await loadProducts();
 };
 document.getElementById("logoutBtn").onclick=async()=>{
- if(supabase)await supabase.auth.signOut();
+ if(supabaseClient)await supabaseClient.auth.signOut();
  document.getElementById("adminPanel").hidden=true;
  document.getElementById("adminLogin").hidden=false;
 };
 function renderAdmin(){
  document.getElementById("adminProducts").innerHTML=products.map(p=>`<div class="admin-product-row"><span>${escapeHtml(p.name)} — dès ${euro(p.price)}</span><button data-delete="${escapeAttr(p.id)}">Supprimer</button></div>`).join("")||"<p class='muted'>Aucun service.</p>";
  document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{
-  if(!supabase)return;
-  const {error}=await supabase.from("services").delete().eq("id",b.dataset.delete);
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.from("services").delete().eq("id",b.dataset.delete);
   if(error){alert("Suppression impossible : "+error.message);return;}
   await loadProducts();
  });
 }
 document.getElementById("productForm").addEventListener("submit",async e=>{
  e.preventDefault();
- if(!supabase)return;
+ if(!supabaseClient)return;
  const f=new FormData(e.currentTarget);
  const service={
   id:"p"+Date.now(),
@@ -138,7 +138,7 @@ document.getElementById("productForm").addEventListener("submit",async e=>{
   image:f.get("image").trim(),
   description:f.get("description").trim()
  };
- const {error}=await supabase.from("services").insert(service);
+ const {error}=await supabaseClient.from("services").insert(service);
  if(error){alert("Ajout impossible : "+error.message);return;}
  await loadProducts();
  e.currentTarget.reset();
