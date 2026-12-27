@@ -80,7 +80,7 @@ document.getElementById("checkoutBtn").onclick=()=>{
  const total=euro(cart.reduce((sum,x)=>sum+x.price*x.qty,0));
  const subject=encodeURIComponent("Demande de devis LUMÉO");
  const body=encodeURIComponent(`Bonjour LUMÉO,\n\nJe souhaite échanger au sujet de cette sélection :\n${lines.join("\n")}\n\nEstimation de départ : ${total}\n\nVoici quelques détails sur mon projet :\n`);
- window.location.href=`mailto:lumeo.contacts.fr@gmail.com?subject=${subject}&body=${body}`;
+ window.location.href=`https://mail.google.com/mail/?view=cm&fs=1&to=lumeo.contacts.fr@gmail.com&su=${subject}&body=${body}`;
 };
 const adminModal=document.getElementById("adminModal");
 document.getElementById("adminOpen").onclick=()=>{adminModal.hidden=false;};
