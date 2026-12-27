@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="announcement">VOTRE PROJET WEB, IMAGINÉ AVEC SOIN PAR LUMÉO</div>
@@ -84,11 +85,12 @@
   <div class="modal-backdrop" id="adminModal" hidden>
     <section class="admin-modal">
       <button class="icon-button modal-x" id="adminClose" aria-label="Fermer">×</button>
-      <p class="eyebrow">ESPACE PRIVÉ — DÉMONSTRATION</p><h2>Administration</h2>
-      <p class="muted">Ajoutez et gérez les services affichés sur le site depuis cet appareil.</p>
+      <p class="eyebrow">ESPACE PRIVÉ</p><h2>Administration</h2>
+      <p class="muted">Ajoutez et gérez les services visibles par tous les visiteurs.</p>
       <div id="adminLogin">
-        <label>Code administrateur (démo)<input id="adminPassword" type="password" placeholder="Code de démonstration"></label>
-        <button class="dark-button full" id="loginBtn">Accéder</button><p class="tiny">Code de démonstration : <strong>Hekiji_4</strong>. À remplacer par une authentification sécurisée côté serveur avant publication.</p>
+        <label>Adresse e-mail administrateur<input id="adminEmail" type="email" autocomplete="username" placeholder="votre-email@exemple.fr"></label>
+        <label>Mot de passe administrateur<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></label>
+        <button class="dark-button full" id="loginBtn">Accéder</button>
       </div>
       <div id="adminPanel" hidden>
         <form id="productForm" class="admin-form">

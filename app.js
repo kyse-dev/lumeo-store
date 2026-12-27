@@ -1,6 +1,6 @@
-const STORE_KEY = "lumeo_services_v1";
+const SUPABASE_URL = "https://tmvrhpihduottvhmrlfd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vzFCFJwtwyfwhR_SZ7hg-Q_rLnLPYbn";
 const CART_KEY = "lumeo_quote_v1";
-const ADMIN_DEMO_CODE = "Hekiji_4"; // Démo uniquement : ne pas utiliser comme sécurité en production.
 const starterProducts = [
  {id:"s1",name:"Site vitrine essentiel",price:490,category:"Sites web",description:"Un site responsive de 1 à 3 pages pour présenter votre activité et faciliter la prise de contact.",image:""},
  {id:"s2",name:"Site vitrine sur mesure",price:890,category:"Sites web",description:"Un site personnalisé jusqu'à 6 pages, conçu autour de votre identité et de vos objectifs.",image:""},
@@ -8,12 +8,28 @@ const starterProducts = [
  {id:"s4",name:"Identité visuelle",price:190,category:"Identité visuelle",description:"Une base visuelle cohérente pour donner un style reconnaissable à votre marque.",image:""},
  {id:"s5",name:"Accompagnement web",price:120,category:"Accompagnement",description:"Une session de conseil pour clarifier vos besoins et définir les prochaines étapes de votre présence en ligne.",image:""}
 ];
-let products = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || starterProducts;
+let products = starterProducts;
 let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
 let activeFilter = "Tous";
 let searchQuery = "";
+const supabase = window.supabase && window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const euro = n => new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
-const save = () => {localStorage.setItem(STORE_KEY,JSON.stringify(products));localStorage.setItem(CART_KEY,JSON.stringify(cart));};
+
+async function loadProducts(){
+ if(!supabase) return;
+ const {data,error}=await supabase.from("services").select("*").order("name",{ascending:true});
+ if(error){
+  console.error("Impossible de charger les services Supabase :", error);
+  return;
+ }
+ if(data) products=data;
+ renderProducts();
+ renderAdmin();
+}
+function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));}
+function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function escapeAttr(s=""){return escapeHtml(s);}
+
 function renderProducts(){
  const grid=document.getElementById("productGrid");
  const query=searchQuery.trim().toLocaleLowerCase("fr");
@@ -26,8 +42,7 @@ function renderProducts(){
  const emptyNote=document.getElementById("emptyNote");
  emptyNote.hidden=shown.length>0;
  emptyNote.textContent=query?`Aucun service ne correspond à « ${searchQuery.trim()} ».`:"Aucun service dans cette catégorie pour le moment.";
- const status=document.getElementById("searchStatus");
- status.textContent=query?`${shown.length} service${shown.length>1?"s":""} trouvé${shown.length>1?"s":""}`:"";
+ document.getElementById("searchStatus").textContent=query?`${shown.length} service${shown.length>1?"s":""} trouvé${shown.length>1?"s":""}`:"";
  grid.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
  grid.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openProductDetails(b.dataset.view)));
 }
@@ -51,26 +66,15 @@ function renderCart(){
  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
  document.getElementById("cartTotal").textContent=euro(cart.reduce((s,x)=>s+x.price*x.qty,0));
  document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-row"><div><strong>${escapeHtml(x.name)}</strong><small>Quantité : ${x.qty} · dès ${euro(x.price)}</small></div><button class="remove" data-remove="${escapeAttr(x.id)}">Retirer</button></div>`).join(""):"<p class='muted'>Aucun service sélectionné pour le moment.</p>";
- document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart=cart.filter(x=>x.id!==b.dataset.remove);save();renderCart();}));
+ document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart=cart.filter(x=>x.id!==b.dataset.remove);saveCart();renderCart();}));
 }
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.id===id);found?found.qty++:cart.push({...p,qty:1});save();renderCart();document.getElementById("cartOverlay").hidden=false;}
-function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function escapeAttr(s=""){return escapeHtml(s);}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.id===id);found?found.qty++:cart.push({...p,qty:1});saveCart();renderCart();document.getElementById("cartOverlay").hidden=false;}
+
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeFilter=b.dataset.filter;renderProducts();}));
 const searchInput=document.getElementById("productSearch");
 const clearSearch=document.getElementById("clearSearch");
-searchInput.addEventListener("input",()=>{
- searchQuery=searchInput.value;
- clearSearch.hidden=!searchQuery;
- renderProducts();
-});
-clearSearch.addEventListener("click",()=>{
- searchInput.value="";
- searchQuery="";
- clearSearch.hidden=true;
- renderProducts();
- searchInput.focus();
-});
+searchInput.addEventListener("input",()=>{searchQuery=searchInput.value;clearSearch.hidden=!searchQuery;renderProducts();});
+clearSearch.addEventListener("click",()=>{searchInput.value="";searchQuery="";clearSearch.hidden=true;renderProducts();searchInput.focus();});
 document.getElementById("cartOpen").onclick=()=>document.getElementById("cartOverlay").hidden=false;
 document.getElementById("cartClose").onclick=()=>document.getElementById("cartOverlay").hidden=true;
 document.getElementById("cartOverlay").addEventListener("click",e=>{if(e.target.id==="cartOverlay")e.currentTarget.hidden=true;});
@@ -82,13 +86,65 @@ document.getElementById("checkoutBtn").onclick=()=>{
  const body=encodeURIComponent(`Bonjour LUMÉO,\n\nJe souhaite échanger au sujet de cette sélection :\n${lines.join("\n")}\n\nEstimation de départ : ${total}\n\nVoici quelques détails sur mon projet :\n`);
  window.location.href=`https://mail.google.com/mail/?view=cm&fs=1&to=lumeo.contacts.fr@gmail.com&su=${subject}&body=${body}`;
 };
+
 const adminModal=document.getElementById("adminModal");
-document.getElementById("adminOpen").onclick=()=>{adminModal.hidden=false;};
+document.getElementById("adminOpen").onclick=()=>adminModal.hidden=false;
 document.getElementById("adminClose").onclick=()=>adminModal.hidden=true;
 adminModal.addEventListener("click",e=>{if(e.target===adminModal)adminModal.hidden=true;});
-document.getElementById("loginBtn").onclick=()=>{if(document.getElementById("adminPassword").value===ADMIN_DEMO_CODE){document.getElementById("adminLogin").hidden=true;document.getElementById("adminPanel").hidden=false;renderAdmin();}else alert("Code incorrect.");};
-document.getElementById("logoutBtn").onclick=()=>{document.getElementById("adminPanel").hidden=true;document.getElementById("adminLogin").hidden=false;document.getElementById("adminPassword").value="";};
-function renderAdmin(){document.getElementById("adminProducts").innerHTML=products.map(p=>`<div class="admin-product-row"><span>${escapeHtml(p.name)} — dès ${euro(p.price)}</span><button data-delete="${escapeAttr(p.id)}">Supprimer</button></div>`).join("")||"<p class='muted'>Aucun service.</p>";document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{products=products.filter(p=>p.id!==b.dataset.delete);save();renderAdmin();renderProducts();});}
-document.getElementById("productForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);products.unshift({id:"p"+Date.now(),name:f.get("name").trim(),price:Number(f.get("price")),category:f.get("category"),image:f.get("image").trim(),description:f.get("description").trim()});save();renderAdmin();renderProducts();e.currentTarget.reset();});
+
+async function showAdminSession(){
+ if(!supabase)return;
+ const {data:{session}}=await supabase.auth.getSession();
+ if(session){
+  document.getElementById("adminLogin").hidden=true;
+  document.getElementById("adminPanel").hidden=false;
+  renderAdmin();
+ }
+}
+document.getElementById("loginBtn").onclick=async()=>{
+ if(!supabase){alert("Supabase n'est pas chargé.");return;}
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
+ const {error}=await supabase.auth.signInWithPassword({email,password});
+ if(error){alert("Connexion refusée : "+error.message);return;}
+ document.getElementById("adminLogin").hidden=true;
+ document.getElementById("adminPanel").hidden=false;
+ document.getElementById("adminPassword").value="";
+ await loadProducts();
+};
+document.getElementById("logoutBtn").onclick=async()=>{
+ if(supabase)await supabase.auth.signOut();
+ document.getElementById("adminPanel").hidden=true;
+ document.getElementById("adminLogin").hidden=false;
+};
+function renderAdmin(){
+ document.getElementById("adminProducts").innerHTML=products.map(p=>`<div class="admin-product-row"><span>${escapeHtml(p.name)} — dès ${euro(p.price)}</span><button data-delete="${escapeAttr(p.id)}">Supprimer</button></div>`).join("")||"<p class='muted'>Aucun service.</p>";
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{
+  if(!supabase)return;
+  const {error}=await supabase.from("services").delete().eq("id",b.dataset.delete);
+  if(error){alert("Suppression impossible : "+error.message);return;}
+  await loadProducts();
+ });
+}
+document.getElementById("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!supabase)return;
+ const f=new FormData(e.currentTarget);
+ const service={
+  id:"p"+Date.now(),
+  name:f.get("name").trim(),
+  price:Number(f.get("price")),
+  category:f.get("category"),
+  image:f.get("image").trim(),
+  description:f.get("description").trim()
+ };
+ const {error}=await supabase.from("services").insert(service);
+ if(error){alert("Ajout impossible : "+error.message);return;}
+ await loadProducts();
+ e.currentTarget.reset();
+});
 document.getElementById("year").textContent=new Date().getFullYear();
-renderProducts();renderCart();
+renderProducts();
+renderCart();
+showAdminSession();
+loadProducts();
